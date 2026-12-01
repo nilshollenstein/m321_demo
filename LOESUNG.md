@@ -42,16 +42,3 @@ if (!Boolean.TRUE.equals(firstTime)) {
 - Rückgabe `true`: erste Kopie, also verarbeiten. Rückgabe `false`: Duplikat, also ignorieren.
 
 `Boolean.TRUE.equals(...)` statt `!firstTime`, weil `setIfAbsent` ein `Boolean`-Objekt zurückgibt, das in Spezialfällen `null` sein kann.
-
-## Teil C – Antworten
-
-**1. Zwei Subscriber-Instanzen:** Es kommt nur noch **eine** Antwort zurück, im Demo-Stand waren es zwei. Redis Pub/Sub liefert die Nachricht weiterhin an beide Instanzen. Beide versuchen aber, denselben Schlüssel `processed:<id>` zu setzen, und nur eine gewinnt. Die andere loggt `Duplicate ignored`. Der gemeinsame Schlüssel in Redis sorgt also dafür, dass genau eine Instanz arbeitet, ähnlich wie eine Consumer-Gruppe in Kafka. Bei jeder Nachricht kann eine andere Instanz gewinnen.
-
-**2. Warum kein `HashSet`?**
-- **Mehrere Instanzen:** Jede Instanz hätte ihr eigenes Set und wüsste nicht, was die andere schon verarbeitet hat. Beide würden die Nachricht verarbeiten.
-- **Neustart:** Das Set liegt im Arbeitsspeicher und ist nach einem Neustart leer. Eine erneut gesendete Nachricht würde nochmals verarbeitet.
-- Zusätzlich wächst ein Set ohne Aufräumen unbegrenzt.
-
-**3. Absturz nach dem Setzen des Schlüssels:** Die Nachricht ist **verloren**. Der Schlüssel sagt "schon verarbeitet", eine erneut gesendete Kopie wird ignoriert, aber die Antwort wurde nie gesendet. Das ist At-most-once-Verhalten. Bei Kafka würde der Consumer den Offset erst **nach** der Verarbeitung speichern. Nach dem Neustart liest er die Nachricht nochmals (At-least-once), und die Duplikat-Erkennung verhindert dann, dass sie zweimal wirkt. Eine sauberere Lösung setzt den Schlüssel erst nach erfolgreicher Verarbeitung oder führt beides in einer Transaktion aus.
-
-**4. Ablaufzeit:** Ohne Ablaufzeit würden die Schlüssel in Redis unbegrenzt wachsen und Speicher belegen. Die Ablaufzeit muss aber **länger als das Zeitfenster für Retries** sein: Kommt eine Kopie erst an, nachdem der Schlüssel abgelaufen ist, wird sie wieder verarbeitet.
