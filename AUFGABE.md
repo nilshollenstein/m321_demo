@@ -63,3 +63,5 @@ Die Aufgabe ist gelöst, wenn beide Punkte erfüllt sind:
 
 1. **Teil A:** `POST /send` mit `{"channel":"vowels","content":"Hallo Welt"}` → in `GET /replies` erscheint genau eine Antwort mit dieser `id` und dem Inhalt `3 vowels`.
 2. **Teil B:** `POST /send` mit `{"channel":"upper","content":"test","copies":3}` → in `GET /replies` erscheint zu dieser `id` genau **eine** Antwort (ohne Ihre Lösung sind es drei). Im Subscriber-Log steht zweimal `Duplicate ignored`.
+
+Lösungen sind auf dem Branch aufgabe-loesung zu finden
