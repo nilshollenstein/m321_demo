@@ -40,8 +40,6 @@ Erweitern Sie den Subscriber so, dass er auf dem Channel **`vowels`** die Vokale
 
 Beispiel: `Hallo Welt` → `3 vowels`
 
-> Tipp: Schauen Sie in `CommandHandler`. Ein neuer Channel braucht **zwei** Änderungen. Was passiert, wenn Sie nur eine davon machen? Achten Sie auf `receivers`.
-
 ## Teil B – Doppelte Nachrichten nur einmal verarbeiten
 
 Erweitern Sie den Subscriber so, dass **jede Nachricht nur einmal verarbeitet wird**, auch wenn sie mehrfach ankommt. Bei `copies: 3` darf genau **eine** Antwort zurückkommen.
@@ -52,11 +50,6 @@ Anforderungen:
 - Der Subscriber merkt sich die IDs, die er schon verarbeitet hat.
 - Ein Duplikat wird nicht verarbeitet, sondern nur im Log sichtbar gemacht (z. B. `Duplicate ignored: <id>`).
 
-> Tipps:
-> - Die richtige Stelle ist `IncomingMessageListener.onMessage`.
-> - Ein `Set` eignet sich zum Merken der IDs. `add(...)` gibt `false` zurück, wenn die ID schon drin ist.
-> - Der Listener läuft auf mehreren Threads gleichzeitig. Verwenden Sie darum ein threadsicheres Set: `ConcurrentHashMap.newKeySet()`.
-
 ## Erfolgskriterium
 
 Die Aufgabe ist gelöst, wenn beide Punkte erfüllt sind:
@@ -64,4 +57,4 @@ Die Aufgabe ist gelöst, wenn beide Punkte erfüllt sind:
 1. **Teil A:** `POST /send` mit `{"channel":"vowels","content":"Hallo Welt"}` → in `GET /replies` erscheint genau eine Antwort mit dieser `id` und dem Inhalt `3 vowels`.
 2. **Teil B:** `POST /send` mit `{"channel":"upper","content":"test","copies":3}` → in `GET /replies` erscheint zu dieser `id` genau **eine** Antwort (ohne Ihre Lösung sind es drei). Im Subscriber-Log steht zweimal `Duplicate ignored`.
 
-Lösungen sind auf dem Branch aufgabe-loesung zu finden
+Musterlösungen sind auf dem Branch aufgabe-loesung zu finden
