@@ -1,13 +1,8 @@
 # Asynchrone Kommunikation mit Redis Pub/Sub
 
-Einstiegs-Guide zur offenen Lernsession, Modul 321 – Thema **Asynchrone Kommunikation (Kafka, Redis)**.
-
-Gruppe: _Namen eintragen_ · Repository: <https://github.com/nilshollenstein/m321_demo>
-
 | Branch | Inhalt |
 |---|---|
-| `main` | Lauffähiges Beispiel für die Demo (dieser Guide) |
-| `aufgabe-start` | Starter-Stand der Aufgabe für die Klasse, siehe `AUFGABE.md` |
+| `main` | Lauffähiges Beispiel (dieser Guide) und Aufgabe für die Klasse, siehe [`AUFGABE.md`](AUFGABE.md) |
 | `aufgabe-loesung` | Musterlösung der Aufgabe |
 
 ---
@@ -112,7 +107,22 @@ curl localhost:8081/messages      # empfangene Nachrichten beim Subscriber
 | Zwei Instanzen | `docker compose run -d --no-deps --name subscriber-2 subscriber`, dann senden | Beide verarbeiten die Nachricht → zwei Antworten. Aufräumen: `docker rm -f subscriber-2` |
 | Redis fällt aus | `docker compose stop redis`, dann senden | `POST /send` hängt rund 60 s, dann HTTP 500. Nach `docker compose start redis` verbinden sich die Services selbst neu. |
 
-## 4. Stolpersteine
+## 4. Designentscheid
+
+**Gewählt:** Redis Pub/Sub. **Verworfen:** Kafka.
+
+| | Redis Pub/Sub | Kafka |
+|---|---|---|
+| Vorteile | Ein Container, kaum Konfiguration, sehr geringe Latenz, Konzept in wenigen Minuten erklärbar | Nachrichten gehen nicht verloren, Wiederholung möglich, Consumer-Gruppen skalieren |
+| Nachteile | Kein Speichern, keine Bestätigung, keine Lastverteilung | Mehr Infrastruktur, mehr Konzepte (Partition, Offset), aufwändiger zu vermitteln |
+
+Für eine Lernumgebung und Daten, bei denen ein Verlust nicht schlimm ist, überwiegt die Einfachheit.
+
+**Ungeeignet ist unsere Lösung**, sobald keine Nachricht verloren gehen darf, zum Beispiel bei **Bestellungen oder Zahlungen**: Ist der Bestell-Service eine Sekunde neu gestartet, wären alle Bestellungen aus dieser Sekunde weg. Dort braucht es Kafka, RabbitMQ oder mindestens Redis Streams.
+
+**Geeignet** ist Redis Pub/Sub für flüchtige Live-Daten: Chat-Benachrichtigungen, Live-Statusanzeigen, Cache-Invalidierung.
+
+## 5. Stolpersteine
 
 | Problem | Lösung |
 |---|---|
@@ -122,29 +132,3 @@ curl localhost:8081/messages      # empfangene Nachrichten beim Subscriber
 | Ungültiges JSON verschwindet still | Der Listener fängt die Exception und loggt nur. Bei Pub/Sub gibt es keine Möglichkeit, die Nachricht zurückzugeben. |
 | Redis Insight zeigt die vorkonfigurierte Datenbank nicht | Sie erscheint erst, nachdem beim ersten Öffnen die EULA bestätigt wurde. |
 | Abo in Redis Insight nach Redis-Neustart weg | Abos gehören zur Client-Verbindung, nicht zu Redis. Spring abonniert automatisch neu, Redis Insight nicht. |
-
-## 5. Quellen
-
-- Redis Pub/Sub: <https://redis.io/docs/latest/develop/interact/pubsub/>
-- Redis Streams: <https://redis.io/docs/latest/develop/data-types/streams/>
-- Redis `SET` mit `NX`/`EX`: <https://redis.io/docs/latest/commands/set/>
-- Redis Insight: <https://redis.io/docs/latest/operate/redisinsight/>
-- Spring Data Redis – Pub/Sub: <https://docs.spring.io/spring-data/redis/reference/redis/pubsub.html>
-- Spring Boot – Redis: <https://docs.spring.io/spring-boot/reference/data/nosql.html>
-- Apache Kafka – Design: <https://kafka.apache.org/documentation/#design>
-- Idempotent Consumer Pattern: <https://microservices.io/patterns/communication-style/idempotent-consumer.html>
-
-**KI-Einsatz:** Claude (Anthropic) wurde verwendet für: Code-Review des Beispiels, Testen der Fehlerfälle, die OpenAPI-Datei, die Docker-Compose-Ergänzung (Redis Insight), Entwürfe für diesen Guide sowie Aufgabe und Musterlösung. Alle Inhalte wurden von der Gruppe geprüft. _Bitte ergänzen, falls ihr KI noch anders eingesetzt habt._
-
----
-
-### Anhang: Demo-Ablauf
-
-| Teil | Wer |
-|---|---|
-| Problem und Architektur (Abschnitt 1 und 2) | _Name_ |
-| Live: `POST /send` für mehrere Channels, `/replies`, Redis Insight Pub/Sub | _Name_ |
-| Fehlerfälle: Subscriber stoppen → `receivers: 0`; zweite Instanz → doppelte Antwort | _Name_ |
-| Kafka-Vergleich | _Name_ |
-
-**Bezug Modul 321:** _Handlungsziele und Kompetenzen aus der Kompetenzmatrix eintragen._ Das Beispiel zeigt die Kommunikation zwischen verteilten Services über einen Message Broker, die lose Kopplung der Komponenten und den Umgang mit Ausfällen und doppelten Nachrichten.

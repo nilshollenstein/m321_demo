@@ -4,7 +4,7 @@
 
 ## Ausgangslage
 
-Sie sind im Branch `aufgabe-start`. Gegenüber dem Demo-Stand gibt es zwei Neuerungen:
+Das Beispiel aus dem `README.md` hat für diese Aufgabe zwei Erweiterungen:
 
 - Jede `ChatMessage` hat eine eindeutige **`id`** (UUID). Eine Antwort trägt die `id` der Nachricht, auf die sie antwortet.
 - `POST /send` kennt das Feld **`copies`**. Damit sendet der Publisher **dieselbe** Nachricht (gleiche `id`) mehrfach. Das simuliert einen Publisher, der nach einem Timeout erneut sendet (Retry).
@@ -16,7 +16,6 @@ Das Problem: Der Subscriber verarbeitet jede Kopie, als wäre sie neu. Stellen S
 ```bash
 git clone https://github.com/nilshollenstein/m321_demo.git
 cd m321_demo
-git switch aufgabe-start
 docker compose up -d --build
 ```
 
