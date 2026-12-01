@@ -6,9 +6,10 @@ import org.springframework.data.redis.connection.MessageListener;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 // Receives messages from all command channels, lets the CommandHandler react
@@ -21,8 +22,8 @@ public class IncomingMessageListener implements MessageListener {
     private final CommandHandler commandHandler;
     private final List<ChatMessage> received = new CopyOnWriteArrayList<>();
 
-    // How long we remember a processed message id (afterwards Redis deletes the key by itself)
-    private static final Duration PROCESSED_TTL = Duration.ofMinutes(10);
+    // ids of all messages that were already processed (thread-safe, the listener runs on several threads)
+    private final Set<String> processedIds = ConcurrentHashMap.newKeySet();
 
     public IncomingMessageListener(ObjectMapper objectMapper, StringRedisTemplate redis, CommandHandler commandHandler) {
         this.objectMapper = objectMapper;
@@ -36,11 +37,8 @@ public class IncomingMessageListener implements MessageListener {
             String channel = new String(message.getChannel());   // which channel did it arrive on?
             ChatMessage incoming = objectMapper.readValue(message.getBody(), ChatMessage.class);
 
-            // Ignore duplicates: SET processed:<id> 1 NX EX 600
-            // Only the first copy can create the key -> true. Every further copy -> false.
-            // The key lives in Redis, so it also works with several subscriber instances and after a restart.
-            Boolean firstTime = redis.opsForValue().setIfAbsent("processed:" + incoming.id(), "1", PROCESSED_TTL);
-            if (!Boolean.TRUE.equals(firstTime)) {
+            // Ignore duplicates: add() returns false if the id is already in the set
+            if (!processedIds.add(incoming.id())) {
                 System.out.println("Duplicate ignored: " + incoming.id());
                 return;
             }

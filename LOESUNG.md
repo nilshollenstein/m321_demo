@@ -25,20 +25,21 @@ Fehlt der Eintrag in `CHANNELS`, abonniert der Subscriber den Channel gar nicht.
 
 ## Teil B – Doppelte Nachrichten nur einmal verarbeiten
 
-In `IncomingMessageListener.onMessage`, direkt nach dem Einlesen der Nachricht:
+In `IncomingMessageListener`:
 
 ```java
-Boolean firstTime = redis.opsForValue().setIfAbsent("processed:" + incoming.id(), "1", Duration.ofMinutes(10));
-if (!Boolean.TRUE.equals(firstTime)) {
+private final Set<String> processedIds = ConcurrentHashMap.newKeySet();
+...
+// direkt nach dem Einlesen der Nachricht
+if (!processedIds.add(incoming.id())) {
     System.out.println("Duplicate ignored: " + incoming.id());
     return;
 }
 ```
 
-`setIfAbsent` entspricht dem Redis-Befehl `SET processed:<id> 1 NX EX 600`:
+- `add` gibt `true` zurück, wenn die ID neu ist, also verarbeiten. Bei `false` war die ID schon drin: Duplikat, also ignorieren.
+- Prüfen und Eintragen passieren in **einem** Aufruf. Kommen zwei Kopien gleichzeitig an, kann nur eine gewinnen.
+- `ConcurrentHashMap.newKeySet()` statt `HashSet`: Der `RedisMessageListenerContainer` ruft `onMessage` auf mehreren Threads gleichzeitig auf, und ein normales `HashSet` ist dafür nicht sicher.
+- Die Prüfung steht **vor** `received.add(...)`, damit Duplikate auch nicht in `GET /messages` erscheinen.
 
-- `NX` setzt den Schlüssel nur, wenn er noch nicht existiert. Das Prüfen und Setzen geschieht in **einem** Schritt (atomar), es kann also nie zwei "Gewinner" geben.
-- `EX 600` lässt Redis den Schlüssel nach 10 Minuten selbst löschen.
-- Rückgabe `true`: erste Kopie, also verarbeiten. Rückgabe `false`: Duplikat, also ignorieren.
-
-`Boolean.TRUE.equals(...)` statt `!firstTime`, weil `setIfAbsent` ein `Boolean`-Objekt zurückgibt, das in Spezialfällen `null` sein kann.
+**Grenzen dieser Lösung:** Das Set liegt im Arbeitsspeicher. Nach einem Neustart des Subscribers ist es leer, mehrere Subscriber-Instanzen haben je ihr eigenes Set, und es wächst, solange der Service läuft.
