@@ -11,7 +11,7 @@ import java.util.List;
 public class CommandHandler {
 
     // Every channel the subscriber listens on. Add a channel here AND a case below.
-    public static final List<String> CHANNELS = List.of("upper", "reverse", "count", "add", "time", "ping");
+    public static final List<String> CHANNELS = List.of("upper", "reverse", "count", "add", "time", "ping", "vowels");
 
     public String handle(String channel, String content) {
         return switch (channel) {
@@ -21,8 +21,14 @@ public class CommandHandler {
             case "add" -> add(content);
             case "time" -> LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
             case "ping" -> "pong";
+            case "vowels" -> countVowels(content) + " vowels";
             default -> "No reaction defined for channel '" + channel + "'";
         };
+    }
+
+    // "Hallo Welt" -> 3 (a, e, i, o, u, upper and lower case)
+    private long countVowels(String content) {
+        return content.toLowerCase().chars().filter(c -> "aeiou".indexOf(c) >= 0).count();
     }
 
     // "3 5 10" -> "18"
