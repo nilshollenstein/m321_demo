@@ -1,0 +1,21 @@
+services:
+  redis:
+    image: redis:7-alpine
+
+  publisher:
+    build: ./publisher
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATA_REDIS_HOST: redis
+    depends_on:
+      - redis
+
+  subscriber:
+    build: ./subscriber
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATA_REDIS_HOST: redis
+    depends_on:
+      - redis
