@@ -83,7 +83,7 @@ Zwischenlösung: **Redis Streams** speichern Nachrichten und kennen Consumer-Gru
 ```bash
 git clone https://github.com/nilshollenstein/m321_demo.git
 cd m321_demo
-docker compose up -d --build      # beim ersten Mal 2–3 Minuten
+docker compose up -d --build
 docker compose ps                 # 4 Container: redis, redisinsight, publisher, subscriber
 ```
 
@@ -119,7 +119,7 @@ curl localhost:8081/messages      # empfangene Nachrichten beim Subscriber
 | | Redis Pub/Sub | Kafka |
 |---|---|---|
 | Vorteile | Ein Container, kaum Konfiguration, sehr geringe Latenz, Konzept in wenigen Minuten erklärbar | Nachrichten gehen nicht verloren, Wiederholung möglich, Consumer-Gruppen skalieren |
-| Nachteile | Kein Speichern, keine Bestätigung, keine Lastverteilung | Mehr Infrastruktur, mehr Konzepte (Partition, Offset), schwerer in 30 Minuten zu vermitteln |
+| Nachteile | Kein Speichern, keine Bestätigung, keine Lastverteilung | Mehr Infrastruktur, mehr Konzepte (Partition, Offset), aufwändiger zu vermitteln |
 
 Für eine Lernumgebung und Daten, bei denen ein Verlust nicht schlimm ist, überwiegt die Einfachheit.
 
@@ -153,13 +153,13 @@ Für eine Lernumgebung und Daten, bei denen ein Verlust nicht schlimm ist, über
 
 ---
 
-### Anhang: Demo-Ablauf (max. 10 Minuten)
+### Anhang: Demo-Ablauf
 
-| Zeit | Teil | Wer |
-|---|---|---|
-| 2 min | Problem und Architektur (Abschnitt 1 und 2) | _Name_ |
-| 3 min | Live: `POST /send` für mehrere Channels, `/replies`, Redis Insight Pub/Sub | _Name_ |
-| 3 min | Fehlerfälle: Subscriber stoppen → `receivers: 0`; zweite Instanz → doppelte Antwort | _Name_ |
-| 2 min | Designentscheid, Kafka-Vergleich, wann ungeeignet | _Name_ |
+| Teil | Wer |
+|---|---|
+| Problem und Architektur (Abschnitt 1 und 2) | _Name_ |
+| Live: `POST /send` für mehrere Channels, `/replies`, Redis Insight Pub/Sub | _Name_ |
+| Fehlerfälle: Subscriber stoppen → `receivers: 0`; zweite Instanz → doppelte Antwort | _Name_ |
+| Designentscheid, Kafka-Vergleich, wann ungeeignet | _Name_ |
 
 **Bezug Modul 321:** _Handlungsziele und Kompetenzen aus der Kompetenzmatrix eintragen._ Das Beispiel zeigt die Kommunikation zwischen verteilten Services über einen Message Broker, die lose Kopplung der Komponenten und den Umgang mit Ausfällen und doppelten Nachrichten.
