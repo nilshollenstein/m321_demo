@@ -49,24 +49,17 @@ Erweitern Sie den Subscriber so, dass **jede Nachricht nur einmal verarbeitet wi
 Anforderungen:
 
 - Die Erkennung läuft über die `id` der Nachricht.
-- Die bereits verarbeiteten IDs werden **in Redis** gespeichert, nicht in einer Java-Collection. So funktioniert es auch nach einem Neustart und mit mehreren Subscriber-Instanzen.
-- Die gespeicherten IDs verschwinden nach **10 Minuten** von selbst wieder.
-- Ein Duplikat wird im Log sichtbar gemacht (z. B. `Duplicate ignored: <id>`).
+- Der Subscriber merkt sich die IDs, die er schon verarbeitet hat.
+- Ein Duplikat wird nicht verarbeitet, sondern nur im Log sichtbar gemacht (z. B. `Duplicate ignored: <id>`).
 
 > Tipps:
 > - Die richtige Stelle ist `IncomingMessageListener.onMessage`.
-> - Redis kann einen Schlüssel **nur setzen, wenn er noch nicht existiert**, und ihm gleichzeitig eine Ablaufzeit geben: Befehl `SET key value NX EX 600`.
-> - In Spring: `redis.opsForValue().setIfAbsent(key, value, Duration)`. Der Rückgabewert verrät, ob der Schlüssel neu war.
-> - Schlüssel-Vorschlag: `processed:<id>`. In Redis Insight sehen Sie im Tab *Browser*, ob die Schlüssel entstehen.
+> - Ein `Set` eignet sich zum Merken der IDs. `add(...)` gibt `false` zurück, wenn die ID schon drin ist.
+> - Der Listener läuft auf mehreren Threads gleichzeitig. Verwenden Sie darum ein threadsicheres Set: `ConcurrentHashMap.newKeySet()`.
 
 ## Erfolgskriterium
 
-Die Aufgabe ist gelöst, wenn alle drei Punkte erfüllt sind:
+Die Aufgabe ist gelöst, wenn beide Punkte erfüllt sind:
 
 1. **Teil A:** `POST /send` mit `{"channel":"vowels","content":"Hallo Welt"}` → in `GET /replies` erscheint genau eine Antwort mit dieser `id` und dem Inhalt `3 vowels`.
 2. **Teil B:** `POST /send` mit `{"channel":"upper","content":"test","copies":3}` → in `GET /replies` erscheint zu dieser `id` genau **eine** Antwort (ohne Ihre Lösung sind es drei). Im Subscriber-Log steht zweimal `Duplicate ignored`.
-3. In Redis Insight (Tab *Browser*) sind Schlüssel `processed:<id>` mit einer Ablaufzeit (TTL) sichtbar.
-
-Die Musterlösung liegt im Branch `aufgabe-loesung` – erst nachher anschauen. 😉
-
-**Rückmeldung:** Bitte sagen Sie uns, wo Sie hängen geblieben sind und was unklar war.
