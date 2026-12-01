@@ -92,7 +92,9 @@ curl localhost:8081/messages      # empfangene Nachrichten beim Subscriber
 
 > Windows PowerShell: `curl.exe` statt `curl` verwenden und die Anführungszeichen im JSON escapen (`\"`), oder einfach die OpenAPI-Datei importieren.
 
-**Redis Insight:** <http://localhost:5540> öffnen, EULA bestätigen, Datenbank `redis-demo` wählen → Tab **Pub/Sub** → mit `*` abonnieren. Jetzt ist jede Nachricht live sichtbar. Mit einer installierten Redis-Insight-App verbinden Sie sich auf `localhost:6379`.
+**Redis Insight** ist die offizielle grafische Oberfläche von Redis. Damit sieht man in Redis hinein, ohne Befehle in der Konsole zu tippen: gespeicherte Daten durchsuchen (Tab *Browser*), Befehle ausführen (*Workbench*) und Channels live mithören (*Pub/Sub*). Für die Demo ist der Pub/Sub-Tab wichtig. Er zeigt, welche Nachrichten wirklich über Redis laufen. Redis Insight ist für das Beispiel nicht nötig, es hilft nur beim Zuschauen. Achtung: Ein Abo in Redis Insight zählt bei `receivers` als Empfänger mit.
+
+So geht's: <http://localhost:5540> öffnen, EULA bestätigen, Datenbank `redis-demo` wählen → Tab **Pub/Sub** → mit `*` abonnieren. Jetzt ist jede Nachricht live sichtbar. Mit einer installierten Redis-Insight-App verbinden Sie sich auf `localhost:6379`.
 
 **In IntelliJ öffnen:** Ordner öffnen, dann Rechtsklick auf `publisher/pom.xml` und `subscriber/pom.xml` → *Add as Maven Project*.
 
