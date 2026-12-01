@@ -49,7 +49,7 @@ Erweitern Sie den Subscriber so, dass **jede Nachricht nur einmal verarbeitet wi
 Anforderungen:
 
 - Die Erkennung läuft über die `id` der Nachricht.
-- Die bereits verarbeiteten IDs werden **in Redis** gespeichert, nicht in einer Java-Collection. Warum, finden Sie in Teil C heraus.
+- Die bereits verarbeiteten IDs werden **in Redis** gespeichert, nicht in einer Java-Collection. So funktioniert es auch nach einem Neustart und mit mehreren Subscriber-Instanzen.
 - Die gespeicherten IDs verschwinden nach **10 Minuten** von selbst wieder.
 - Ein Duplikat wird im Log sichtbar gemacht (z. B. `Duplicate ignored: <id>`).
 
@@ -59,27 +59,13 @@ Anforderungen:
 > - In Spring: `redis.opsForValue().setIfAbsent(key, value, Duration)`. Der Rückgabewert verrät, ob der Schlüssel neu war.
 > - Schlüssel-Vorschlag: `processed:<id>`. In Redis Insight sehen Sie im Tab *Browser*, ob die Schlüssel entstehen.
 
-## Teil C – Analyse
-
-Beantworten Sie die Fragen schriftlich (je 2–4 Sätze) und probieren Sie Frage 1 aus.
-
-1. Starten Sie eine zweite Subscriber-Instanz und senden Sie eine Nachricht **ohne** `copies`:
-   ```bash
-   docker compose run -d --no-deps --name subscriber-2 subscriber
-   ```
-   Wie viele Antworten kommen jetzt zurück? Ohne Ihre Lösung waren es zwei. Erklären Sie den Unterschied. Aufräumen: `docker rm -f subscriber-2`
-2. Warum würde ein `HashSet<String>` im Subscriber statt des Redis-Schlüssels **nicht** reichen? Nennen Sie zwei Situationen.
-3. Der Subscriber setzt den Schlüssel und stürzt **danach** ab, bevor er die Antwort sendet. Was passiert mit der Nachricht? Wäre das mit Kafka anders?
-4. Wozu ist die Ablaufzeit von 10 Minuten gut, und was wäre der Nachteil einer zu kurzen Ablaufzeit?
-
 ## Erfolgskriterium
 
-Die Aufgabe ist gelöst, wenn alle vier Punkte erfüllt sind:
+Die Aufgabe ist gelöst, wenn alle drei Punkte erfüllt sind:
 
 1. **Teil A:** `POST /send` mit `{"channel":"vowels","content":"Hallo Welt"}` → in `GET /replies` erscheint genau eine Antwort mit dieser `id` und dem Inhalt `3 vowels`.
-2. **Teil B:** `POST /send` mit `{"channel":"upper","content":"test","copies":3}` → in `GET /replies` erscheint zu dieser `id` genau **eine** Antwort (im Starter-Stand sind es drei). Im Subscriber-Log steht zweimal `Duplicate ignored`.
+2. **Teil B:** `POST /send` mit `{"channel":"upper","content":"test","copies":3}` → in `GET /replies` erscheint zu dieser `id` genau **eine** Antwort (ohne Ihre Lösung sind es drei). Im Subscriber-Log steht zweimal `Duplicate ignored`.
 3. In Redis Insight (Tab *Browser*) sind Schlüssel `processed:<id>` mit einer Ablaufzeit (TTL) sichtbar.
-4. Die vier Fragen aus Teil C sind beantwortet. Besprechen Sie Ihre Antworten mit uns.
 
 Die Musterlösung liegt im Branch `aufgabe-loesung` – erst nachher anschauen. 😉
 
