@@ -23,7 +23,7 @@ private long countVowels(String content) {
 
 Fehlt der Eintrag in `CHANNELS`, abonniert der Subscriber den Channel gar nicht. `POST /send` meldet dann `receivers: 0`, und der neue `case` wird nie erreicht. Fehlt nur der `case`, antwortet der Subscriber mit `No reaction defined for channel 'vowels'`.
 
-## Teil B – Idempotenter Consumer
+## Teil B – Doppelte Nachrichten nur einmal verarbeiten
 
 In `IncomingMessageListener.onMessage`, direkt nach dem Einlesen der Nachricht:
 
@@ -52,6 +52,6 @@ if (!Boolean.TRUE.equals(firstTime)) {
 - **Neustart:** Das Set liegt im Arbeitsspeicher und ist nach einem Neustart leer. Eine erneut gesendete Nachricht würde nochmals verarbeitet.
 - Zusätzlich wächst ein Set ohne Aufräumen unbegrenzt.
 
-**3. Absturz nach dem Setzen des Schlüssels:** Die Nachricht ist **verloren**. Der Schlüssel sagt "schon verarbeitet", eine erneut gesendete Kopie wird ignoriert, aber die Antwort wurde nie gesendet. Das ist At-most-once-Verhalten. Bei Kafka würde der Consumer den Offset erst **nach** der Verarbeitung speichern. Nach dem Neustart liest er die Nachricht nochmals (At-least-once), und die Idempotenz verhindert dann eine doppelte Wirkung. Eine sauberere Lösung setzt den Schlüssel erst nach erfolgreicher Verarbeitung oder führt beides in einer Transaktion aus.
+**3. Absturz nach dem Setzen des Schlüssels:** Die Nachricht ist **verloren**. Der Schlüssel sagt "schon verarbeitet", eine erneut gesendete Kopie wird ignoriert, aber die Antwort wurde nie gesendet. Das ist At-most-once-Verhalten. Bei Kafka würde der Consumer den Offset erst **nach** der Verarbeitung speichern. Nach dem Neustart liest er die Nachricht nochmals (At-least-once), und die Duplikat-Erkennung verhindert dann, dass sie zweimal wirkt. Eine sauberere Lösung setzt den Schlüssel erst nach erfolgreicher Verarbeitung oder führt beides in einer Transaktion aus.
 
 **4. Ablaufzeit:** Ohne Ablaufzeit würden die Schlüssel in Redis unbegrenzt wachsen und Speicher belegen. Die Ablaufzeit muss aber **länger als das Zeitfenster für Retries** sein: Kommt eine Kopie erst an, nachdem der Schlüssel abgelaufen ist, wird sie wieder verarbeitet.

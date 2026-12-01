@@ -36,7 +36,7 @@ public class IncomingMessageListener implements MessageListener {
             String channel = new String(message.getChannel());   // which channel did it arrive on?
             ChatMessage incoming = objectMapper.readValue(message.getBody(), ChatMessage.class);
 
-            // Idempotent consumer: SET processed:<id> 1 NX EX 600
+            // Ignore duplicates: SET processed:<id> 1 NX EX 600
             // Only the first copy can create the key -> true. Every further copy -> false.
             // The key lives in Redis, so it also works with several subscriber instances and after a restart.
             Boolean firstTime = redis.opsForValue().setIfAbsent("processed:" + incoming.id(), "1", PROCESSED_TTL);
