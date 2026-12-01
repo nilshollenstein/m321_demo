@@ -1,0 +1,134 @@
+openapi: 3.0.3
+info:
+  title: Redis Pub/Sub Demo (M321)
+  version: 1.0.0
+  description: |
+    Publisher (Port 8080) sendet Nachrichten über Redis Pub/Sub an den Subscriber (Port 8081).
+    Der Subscriber reagiert je nach Channel und schickt das Resultat auf den Channel `replies` zurück.
+
+    Ablauf: `POST /send` → danach `GET /replies` (Publisher) bzw. `GET /messages` (Subscriber).
+
+    Fehlerfall: Subscriber stoppen (`docker compose stop subscriber`) und `POST /send` ausführen
+    → `receivers: 0`, die Nachricht ist verloren.
+servers:
+  - url: http://localhost:8080
+    description: Publisher
+tags:
+  - name: Publisher
+    description: Service auf Port 8080
+  - name: Subscriber
+    description: Service auf Port 8081
+
+paths:
+  /send:
+    post:
+      tags: [Publisher]
+      summary: Nachricht auf einen Redis-Channel publizieren
+      description: |
+        Bekannte Channels des Subscribers: `upper`, `reverse`, `count`, `add`, `time`, `ping`.
+        Jeder andere Channel ergibt `receivers: 0` (niemand hört zu).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+            examples:
+              upper:
+                summary: Grossbuchstaben
+                value: { channel: upper, content: hallo bbw }
+              reverse:
+                summary: Text umkehren
+                value: { channel: reverse, content: hallo }
+              count:
+                summary: Wörter zählen
+                value: { channel: count, content: das ist ein test }
+              add:
+                summary: Zahlen addieren
+                value: { channel: add, content: "3 5 10" }
+              time:
+                summary: Aktuelle Uhrzeit
+                value: { channel: time, content: "" }
+              ping:
+                summary: Ping → pong
+                value: { channel: ping, content: "" }
+              unknownChannel:
+                summary: Unbekannter Channel (receivers 0)
+                value: { channel: foo, content: geht verloren }
+      responses:
+        '200':
+          description: Nachricht publiziert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendResponse'
+        '500':
+          description: Ungültiger Body (z. B. fehlender channel) oder Redis nicht erreichbar
+
+  /replies:
+    get:
+      tags: [Publisher]
+      summary: Alle Antworten, die der Publisher vom Subscriber erhalten hat
+      responses:
+        '200':
+          description: Liste der Antworten (nur im Speicher, nach Neustart leer)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChatMessage'
+
+  /messages:
+    servers:
+      - url: http://localhost:8081
+        description: Subscriber
+    get:
+      tags: [Subscriber]
+      summary: Alle Nachrichten, die der Subscriber empfangen hat
+      responses:
+        '200':
+          description: Liste der empfangenen Nachrichten (nur im Speicher, nach Neustart leer)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChatMessage'
+
+components:
+  schemas:
+    SendRequest:
+      type: object
+      required: [channel, content]
+      properties:
+        channel:
+          type: string
+          example: upper
+        content:
+          type: string
+          example: hallo bbw
+    ChatMessage:
+      type: object
+      properties:
+        from:
+          type: string
+          example: subscriber
+        channel:
+          type: string
+          example: upper
+        content:
+          type: string
+          example: HALLO BBW
+        timestamp:
+          type: string
+          format: date-time
+    SendResponse:
+      type: object
+      properties:
+        sent:
+          $ref: '#/components/schemas/ChatMessage'
+        receivers:
+          type: integer
+          description: Anzahl Subscriber, die die Nachricht erhalten haben. 0 = Nachricht verloren.
+          example: 1
