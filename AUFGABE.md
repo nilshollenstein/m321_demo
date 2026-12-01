@@ -42,7 +42,7 @@ Beispiel: `Hallo Welt` → `3 vowels`
 
 > Tipp: Schauen Sie in `CommandHandler`. Ein neuer Channel braucht **zwei** Änderungen. Was passiert, wenn Sie nur eine davon machen? Achten Sie auf `receivers`.
 
-## Teil B – Idempotenter Consumer
+## Teil B – Doppelte Nachrichten nur einmal verarbeiten
 
 Erweitern Sie den Subscriber so, dass **jede Nachricht nur einmal verarbeitet wird**, auch wenn sie mehrfach ankommt. Bei `copies: 3` darf genau **eine** Antwort zurückkommen.
 
