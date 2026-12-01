@@ -5,7 +5,7 @@ Geänderte Dateien (nur im Subscriber):
 - `subscriber/src/main/java/ch/bbw/subscriber/CommandHandler.java`
 - `subscriber/src/main/java/ch/bbw/subscriber/IncomingMessageListener.java`
 
-Vergleich mit dem Starter-Stand: `git diff aufgabe-start aufgabe-loesung -- subscriber`
+Vergleich mit dem Starter-Stand: `git diff main aufgabe-loesung -- subscriber`
 
 ## Teil A – Channel `vowels`
 
