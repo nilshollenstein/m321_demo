@@ -67,7 +67,7 @@ Beantworten Sie die Fragen schriftlich (je 2–4 Sätze) und probieren Sie Frage
    ```bash
    docker compose run -d --no-deps --name subscriber-2 subscriber
    ```
-   Wie viele Antworten kommen jetzt zurück? Im Demo-Stand ohne Ihre Lösung waren es zwei. Erklären Sie den Unterschied. Aufräumen: `docker rm -f subscriber-2`
+   Wie viele Antworten kommen jetzt zurück? Ohne Ihre Lösung waren es zwei. Erklären Sie den Unterschied. Aufräumen: `docker rm -f subscriber-2`
 2. Warum würde ein `HashSet<String>` im Subscriber statt des Redis-Schlüssels **nicht** reichen? Nennen Sie zwei Situationen.
 3. Der Subscriber setzt den Schlüssel und stürzt **danach** ab, bevor er die Antwort sendet. Was passiert mit der Nachricht? Wäre das mit Kafka anders?
 4. Wozu ist die Ablaufzeit von 10 Minuten gut, und was wäre der Nachteil einer zu kurzen Ablaufzeit?
