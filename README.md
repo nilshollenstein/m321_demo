@@ -69,7 +69,7 @@ Zwischenlösung: **Redis Streams** speichern Nachrichten und kennen Consumer-Gru
 ### Doppelte und verlorene Nachrichten
 
 - **Verloren:** Bei Redis Pub/Sub geht jede Nachricht verloren, wenn der Empfänger gerade nicht läuft oder beim Verarbeiten abstürzt. Dagegen helfen nur ein persistenter Broker (Kafka, Redis Streams) und eine Bestätigung erst **nach** der Verarbeitung (Ack bzw. Offset-Commit).
-- **Doppelt:** Wer Verlust verhindern will, sendet bei einem Timeout erneut (Retry). Dann kann dieselbe Nachricht zweimal ankommen. Lösung: **idempotenter Consumer**. Jede Nachricht hat eine eindeutige ID, und der Empfänger merkt sich, welche IDs er schon verarbeitet hat. Genau das üben Sie in der Aufgabe.
+- **Doppelt:** Wer Verlust verhindern will, sendet bei einem Timeout erneut (Retry). Dann kann dieselbe Nachricht zweimal ankommen. Lösung: **Duplikate erkennen**. Jede Nachricht hat eine eindeutige ID, und der Empfänger merkt sich, welche IDs er schon verarbeitet hat. Genau das üben Sie in der Aufgabe.
 
 ## 3. Umsetzung – Beispiel starten
 
