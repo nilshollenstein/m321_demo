@@ -35,7 +35,7 @@ public class IncomingMessageListener implements MessageListener {
             System.out.println("Received on '" + channel + "': " + incoming.content());
 
             String result = commandHandler.handle(channel, incoming.content());
-            ChatMessage reply = new ChatMessage("subscriber", channel, result, Instant.now());
+            ChatMessage reply = new ChatMessage(incoming.id(), "subscriber", channel, result, Instant.now());
             redis.convertAndSend("replies", objectMapper.writeValueAsString(reply));
         } catch (Exception e) {
             System.err.println("Could not read message: " + e.getMessage());

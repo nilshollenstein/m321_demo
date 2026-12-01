@@ -52,6 +52,12 @@ paths:
               ping:
                 summary: Ping → pong
                 value: { channel: ping, content: "" }
+              duplicates:
+                summary: Dieselbe Nachricht 3x senden (simulierter Retry)
+                value: { channel: upper, content: doppelt, copies: 3 }
+              vowels:
+                summary: "Aufgabe Teil A: Vokale zählen"
+                value: { channel: vowels, content: Hallo Welt }
               unknownChannel:
                 summary: Unbekannter Channel (receivers 0)
                 value: { channel: foo, content: geht verloren }
@@ -108,9 +114,18 @@ components:
         content:
           type: string
           example: hallo bbw
+        copies:
+          type: integer
+          minimum: 1
+          default: 1
+          description: Sendet dieselbe Nachricht (gleiche id) mehrfach. Simuliert einen Retry des Publishers.
     ChatMessage:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
+          description: Eindeutige ID der Nachricht. Eine Antwort trägt die ID der Nachricht, auf die sie antwortet.
         from:
           type: string
           example: subscriber
@@ -128,6 +143,9 @@ components:
       properties:
         sent:
           $ref: '#/components/schemas/ChatMessage'
+        copies:
+          type: integer
+          example: 1
         receivers:
           type: integer
           description: Anzahl Subscriber, die die Nachricht erhalten haben. 0 = Nachricht verloren.
